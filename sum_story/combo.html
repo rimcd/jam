@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>섬도시 스토리 콤보 검색</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif;
+      background: #f5f5f7;
+      color: #111827;
+    }
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 16px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    header {
+      padding: 8px 0 4px;
+    }
+    header h1 {
+      font-size: 20px;
+      margin: 0 0 4px;
+    }
+    header p {
+      margin: 0;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px 14px 16px;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+    }
+    .search-label {
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: #4b5563;
+    }
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      font-size: 14px;
+      outline: none;
+      background: #f9fafb;
+    }
+    .search-input:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.2);
+      background: #ffffff;
+    }
+    .clear-btn {
+      border: none;
+      background: #e5e7eb;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: #374151;
+    }
+    .clear-btn:active {
+      transform: scale(0.97);
+    }
+    .hint {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #4b5563;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-title span {
+      font-weight: 400;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .suggestions {
+      margin-top: 4px;
+      max-height: 220px;
+      overflow-y: auto;
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 4px;
+    }
+    .suggestion-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 14px;
+      border-radius: 8px;
+      color: #111827;
+    }
+    .suggestion-item strong {
+      color: #4f46e5;
+    }
+    .suggestion-item:hover,
+    .suggestion-item:active {
+      background: #e5e7eb;
+    }
+    .empty-text {
+      font-size: 12px;
+      color: #9ca3af;
+      padding: 8px 10px;
+    }
+
+    .result-header {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .result-header span {
+      font-weight: 400;
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .result-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .result-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .result-name {
+      font-weight: 500;
+    }
+    .result-meta {
+      font-size: 11px;
+      color: #6b7280;
+      white-space: nowrap;
+    }
+
+    footer {
+      margin-top: auto;
+      font-size: 11px;
+      color: #9ca3af;
+      text-align: center;
+    }
+
+    @media (max-width: 360px) {
+      header h1 {
+        font-size: 18px;
+      }
+      .search-input {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>섬도시 스토리 콤보 검색</h1>
+    <p>가게 이름을 입력하고 목록에서 선택하면, 해당 가게와 콤보인 시설 리스트가 나옵니다.</p>
+  </header>
+
+  <div class="card">
+    <div class="search-label">1) 가게 이름 입력</div>
+    <div class="search-row">
+      <input
+        id="shopInput"
+        type="text"
+        class="search-input"
+        placeholder="예: 편의점, 카페, 호텔..."
+        autocomplete="off"
+      />
+      <button class="clear-btn" id="clearBtn">지우기</button>
+    </div>
+    <div class="hint">※ 가게 이름의 일부만 적어도 검색돼요. (예: "편의" / "호텔")</div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">
+      자동완성 리스트
+      <span id="suggestionCount"></span>
+    </div>
+    <div id="suggestions" class="suggestions"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">
+      콤보 결과
+      <span id="comboCount"></span>
+    </div>
+    <div id="comboResult"></div>
+  </div>
+
+  <footer>
+    데이터: 사용자가 제공한 섬도시 스토리 콤보 171종 기준 · 로컬에서만 동작하는 간단 도우미 페이지
+  </footer>
+</div>
+
+<script>
+  // --- 콤보 데이터 (사용자 제공 리스트 그대로) ---
+  const combos = [
+    { id: 1, a: "공원", b: "축구 경기장" },
+    { id: 2, a: "운동장", b: "헬스클럽" },
+    { id: 3, a: "BBQ그릴", b: "고깃집" },
+    { id: 4, a: "방송국", b: "전망 타워" },
+    { id: 5, a: "아이스크림 가게", b: "크레이프 가게" },
+    { id: 6, a: "사각 정자", b: "초밥집" },
+    { id: 7, a: "스파", b: "미용실" },
+    { id: 8, a: "스파", b: "미술관" },
+    { id: 9, a: "관공서", b: "고층 빌딩" },
+    { id: 10, a: "관공서", b: "빌딩" },
+    { id: 11, a: "장난감 가게", b: "양화점" },
+    { id: 12, a: "과자집", b: "파티세리" },
+    { id: 13, a: "성", b: "절" },
+    { id: 14, a: "성", b: "놀이공원" },
+    { id: 15, a: "푸드트럭", b: "방송국" },
+    { id: 16, a: "자동차 매장", b: "주유소" },
+    { id: 17, a: "자동차 매장", b: "자동차용품점" },
+    { id: 18, a: "카이로 빌딩", b: "자전거 가게" },
+    { id: 19, a: "카지노", b: "은행" },
+    { id: 20, a: "원형 정자", b: "성" },
+    { id: 21, a: "캡슐 뽑기", b: "오락실" },
+    { id: 22, a: "카페", b: "꽃집" },
+    { id: 23, a: "이글루", b: "스케이트장" },
+    { id: 24, a: "버섯집", b: "마법 박물관" },
+    { id: 25, a: "캔디 머신", b: "옛날과자 가게" },
+    { id: 26, a: "캠핑장", b: "육묘장" },
+    { id: 27, a: "양화점", b: "옷가게" },
+    { id: 28, a: "크레이프 가게", b: "호수공원" },
+    { id: 29, a: "파티세리", b: "카페" },
+    { id: 30, a: "파티세리", b: "도넛 가게" },
+    { id: 31, a: "오락실", b: "장난감 가게" },
+    { id: 32, a: "게임숍", b: "악기점" },
+    { id: 33, a: "게임숍", b: "카이로빌딩" },
+    { id: 34, a: "쓰레기통", b: "편의점" },
+    { id: 35, a: "골프장", b: "스키장" },
+    { id: 36, a: "골프 연습장", b: "골프장" },
+    { id: 37, a: "편의점", b: "우체국" },
+    { id: 38, a: "슈퍼마켓", b: "세탁소" },
+    { id: 39, a: "슈퍼마켓", b: "생선 가게" },
+    { id: 40, a: "슈퍼마켓", b: "채소 가게" },
+    { id: 41, a: "스케이트장", b: "양화점" },
+    { id: 42, a: "초밥집", b: "동양풍 벤치" },
+    { id: 43, a: "자동차용품점", b: "주유소" },
+    { id: 44, a: "타워", b: "전망 타워" },
+    { id: 45, a: "백화점", b: "가전제품점" },
+    { id: 46, a: "도넛 가게", b: "크레이프 가게" },
+    { id: 47, a: "도넛 가게", b: "베이커리" },
+    { id: 48, a: "햄버거 가게", b: "덮밥집" },
+    { id: 49, a: "햄버거 가게", b: "편의점" },
+    { id: 50, a: "오토바이 전문점", b: "자동차용품점" },
+    { id: 51, a: "오토바이 전문점", b: "주유소" },
+    { id: 52, a: "파라솔 의자", b: "바닷가 음식점" },
+    { id: 53, a: "해먹", b: "캠핑장" },
+    { id: 54, a: "베이커리", b: "피자 가게" },
+    { id: 55, a: "비밀 기지", b: "오토바이 전문점" },
+    { id: 56, a: "비밀 기지", b: "아지트" },
+    { id: 57, a: "비밀 기지", b: "유치원" },
+    { id: 58, a: "마천루", b: "빌딩" },
+    { id: 59, a: "마천루", b: "백화점" },
+    { id: 60, a: "플라네타륨", b: "식물원" },
+    { id: 61, a: "플라네타륨", b: "수족관" },
+    { id: 62, a: "그네", b: "보트 공원" },
+    { id: 63, a: "대형 반려용품점", b: "장난감 가게" },
+    { id: 64, a: "대형 반려용품점", b: "목장" },
+    { id: 65, a: "대형 반려용품점", b: "반려용품점" },
+    { id: 66, a: "벤치", b: "천연 스케이트장" },
+    { id: 67, a: "볼링장", b: "스케이트장" },
+    { id: 68, a: "보트 공원", b: "호텔" },
+    { id: 69, a: "홈센터", b: "토목사무소" },
+    { id: 70, a: "우체통", b: "우체국" },
+    { id: 71, a: "팝콘 매장", b: "영화관" },
+    { id: 72, a: "라면 가게", b: "햄버거 가게" },
+    { id: 73, a: "라면 가게", b: "초밥집" },
+    { id: 74, a: "라이브 공연장", b: "악기점" },
+    { id: 75, a: "라이브 공연장", b: "로켓 발사대" },
+    { id: 76, a: "레스토랑", b: "피자 가게" },
+    { id: 77, a: "로켓 발사대", b: "UFO 정거장" },
+    { id: 78, a: "아지트", b: "자동차 매장" },
+    { id: 79, a: "아지트", b: "제약회사" },
+    { id: 80, a: "안내소", b: "문구점" },
+    { id: 81, a: "영화관", b: "볼링장" },
+    { id: 82, a: "야외 수영장", b: "스포츠용품점" },
+    { id: 83, a: "온천", b: "산" },
+    { id: 84, a: "가구점", b: "홈센터" },
+    { id: 85, a: "바닷가 음식점", b: "낚시터" },
+    { id: 86, a: "바닷가 음식점", b: "실내 수영장" },
+    { id: 87, a: "학교", b: "운동장" },
+    { id: 88, a: "학교", b: "도서관" },
+    { id: 89, a: "학교", b: "대학교" },
+    { id: 90, a: "덮밥집", b: "푸드트럭" },
+    { id: 91, a: "생선 가게", b: "라면 가게" },
+    { id: 92, a: "생선 가게", b: "채소 가게" },
+    { id: 93, a: "경마장", b: "사격장" },
+    { id: 94, a: "경마장", b: "복권 매장" },
+    { id: 95, a: "경마장", b: "목장" },
+    { id: 96, a: "은행", b: "우체국" },
+    { id: 97, a: "게시판 지도", b: "UFO 정거장" },
+    { id: 98, a: "통신사", b: "가전제품점" },
+    { id: 99, a: "통신사", b: "게임숍" },
+    { id: 100, a: "결혼식장", b: "고급 호텔" },
+    { id: 101, a: "결혼식장", b: "보석점" },
+    { id: 102, a: "공원", b: "쓰레기통" },
+    { id: 103, a: "공중 화장실", b: "도서관" },
+    { id: 104, a: "공중전화", b: "골동품 좌판" },
+    { id: 105, a: "토목사무소", b: "가구점" },
+    { id: 106, a: "고급 호텔", b: "놀이공원" },
+    { id: 107, a: "고층 빌딩", b: "은행" },
+    { id: 108, a: "골동품 좌판", b: "복권 매장" },
+    { id: 109, a: "모래성", b: "유치원" },
+    { id: 110, a: "산", b: "부동산" },
+    { id: 111, a: "산", b: "캠핑장" },
+    { id: 112, a: "산", b: "스키장" },
+    { id: 113, a: "실내 수영장", b: "헬스클럽" },
+    { id: 114, a: "실내 수영장", b: "야외 수영장" },
+    { id: 115, a: "절", b: "오중탑" },
+    { id: 116, a: "자전거 가게", b: "푸드트럭" },
+    { id: 117, a: "자전거 가게", b: "스포츠용품점" },
+    { id: 118, a: "자판기", b: "베이커리" },
+    { id: 119, a: "학원", b: "대학교" },
+    { id: 120, a: "호텔", b: "카페" },
+    { id: 121, a: "호텔", b: "고급 호텔" },
+    { id: 122, a: "꽃집", b: "호수공원" },
+    { id: 123, a: "꽃집", b: "경단 가게" },
+    { id: 124, a: "고깃집", b: "덮밥집" },
+    { id: 125, a: "사원", b: "절" },
+    { id: 126, a: "사원", b: "골동품 좌판" },
+    { id: 127, a: "진료소", b: "약국" },
+    { id: 128, a: "식수대", b: "골프 연습장" },
+    { id: 129, a: "수족관", b: "동물원" },
+    { id: 130, a: "붉은 다리", b: "사원" },
+    { id: 131, a: "점집", b: "진료소" },
+    { id: 132, a: "점집", b: "마법 박물관" },
+    { id: 133, a: "목욕탕", b: "오중탑" },
+    { id: 134, a: "목욕탕", b: "낚시터" },
+    { id: 135, a: "옛날과자 가게", b: "문구점" },
+    { id: 136, a: "경단 가게", b: "옛날과자 가게" },
+    { id: 137, a: "경단 가게", b: "목욕탕" },
+    { id: 138, a: "낚시터", b: "천연 스케이트장" },
+    { id: 139, a: "사격장", b: "점집" },
+    { id: 140, a: "전망 타워", b: "레스토랑" },
+    { id: 141, a: "동물원", b: "놀이공원" },
+    { id: 142, a: "기와성", b: "온천" },
+    { id: 143, a: "기와성", b: "오중탑" },
+    { id: 144, a: "박물관", b: "식물원" },
+    { id: 145, a: "박물관", b: "도서관" },
+    { id: 146, a: "밭", b: "천연 스케이트장" },
+    { id: 147, a: "밭", b: "육묘장" },
+    { id: 148, a: "채소 가게", b: "밭" },
+    { id: 149, a: "미술관", b: "박물관" },
+    { id: 150, a: "미술관", b: "카지노" },
+    { id: 151, a: "미용실", b: "온천" },
+    { id: 152, a: "미용실", b: "세탁소" },
+    { id: 153, a: "얼음성", b: "스키장" },
+    { id: 154, a: "병원", b: "제약회사" },
+    { id: 155, a: "병원", b: "약국" },
+    { id: 156, a: "병원", b: "진료소" },
+    { id: 157, a: "부동산", b: "가구점" },
+    { id: 158, a: "부동산", b: "토목사무소" },
+    { id: 159, a: "문구점", b: "학원" },
+    { id: 160, a: "유치원", b: "반려용품점" },
+    { id: 161, a: "복권 매장", b: "사격장" },
+    { id: 162, a: "보석점", b: "백화점" },
+    { id: 163, a: "목장", b: "반려용품점" },
+    { id: 164, a: "마법 박물관", b: "시계탑" },
+    { id: 165, a: "야구장", b: "축구 경기장" },
+    { id: 166, a: "야구장", b: "스포츠용품점" },
+    { id: 167, a: "야구장", b: "골프장" },
+    { id: 168, a: "유령의 무덤", b: "제약회사" },
+    { id: 169, a: "옷 가게", b: "스파" },
+    { id: 170, a: "옷 가게", b: "세탁소" },
+    { id: 171, a: "골프 연습장", b: "헬스클럽" }
+  ];
+
+  // --- 유니크 가게 이름 목록 만들기 ---
+  const shopNames = Array.from(
+    new Set(
+      combos.flatMap(c => [c.a, c.b])
+    )
+  ).sort((x, y) => x.localeCompare(y, "ko-KR"));
+
+  const shopInput = document.getElementById("shopInput");
+  const suggestionsEl = document.getElementById("suggestions");
+  const suggestionCountEl = document.getElementById("suggestionCount");
+  const comboResultEl = document.getElementById("comboResult");
+  const comboCountEl = document.getElementById("comboCount");
+  const clearBtn = document.getElementById("clearBtn");
+
+  function renderSuggestions(query) {
+    const q = query.trim();
+    suggestionsEl.innerHTML = "";
+
+    if (!q) {
+      suggestionCountEl.textContent = "";
+      suggestionsEl.innerHTML = '<div class="empty-text">가게 이름을 입력하면 자동완성 리스트가 여기에 보여요.</div>';
+      return;
+    }
+
+    const lower = q.toLowerCase();
+    const filtered = shopNames.filter(name => name.toLowerCase().includes(lower));
+
+    suggestionCountEl.textContent = filtered.length
+      ? `${filtered.length}개`
+      : "0개";
+
+    if (!filtered.length) {
+      suggestionsEl.innerHTML = '<div class="empty-text">일치하는 가게 이름이 없습니다.</div>';
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+
+    filtered.forEach(name => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "suggestion-item";
+
+      // 하이라이트 표시
+      const idx = name.toLowerCase().indexOf(lower);
+      if (idx >= 0) {
+        const before = name.slice(0, idx);
+        const match = name.slice(idx, idx + q.length);
+        const after = name.slice(idx + q.length);
+        btn.innerHTML = `${before}<strong>${match}</strong>${after}`;
+      } else {
+        btn.textContent = name;
+      }
+
+      btn.addEventListener("click", () => {
+        shopInput.value = name;
+        renderSuggestions(name);
+        showCombosForShop(name);
+      });
+
+      fragment.appendChild(btn);
+    });
+
+    suggestionsEl.appendChild(fragment);
+  }
+
+  function showCombosForShop(shopName) {
+    comboResultEl.innerHTML = "";
+
+    const matches = combos.filter(c => c.a === shopName || c.b === shopName);
+
+    if (!matches.length) {
+      comboCountEl.textContent = "0개";
+      comboResultEl.innerHTML =
+        '<div class="empty-text">선택한 가게와 콤보인 시설이 없습니다.</div>';
+      return;
+    }
+
+    comboCountEl.textContent = `${matches.length}개`;
+
+    const header = document.createElement("div");
+    header.className = "result-header";
+    header.textContent = `"${shopName}" 콤보 가게 목록`;
+
+    const list = document.createElement("ul");
+    list.className = "result-list";
+
+    matches.forEach(c => {
+      const other = c.a === shopName ? c.b : c.a;
+      const li = document.createElement("li");
+      li.className = "result-item";
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "result-name";
+      nameSpan.textContent = other;
+
+      const metaSpan = document.createElement("span");
+      metaSpan.className = "result-meta";
+      metaSpan.textContent = `콤보 No. ${c.id}`;
+
+      li.appendChild(nameSpan);
+      li.appendChild(metaSpan);
+      list.appendChild(li);
+    });
+
+    comboResultEl.appendChild(header);
+    comboResultEl.appendChild(list);
+  }
+
+  // 초기 렌더
+  renderSuggestions("");
+
+  shopInput.addEventListener("input", (e) => {
+    const value = e.target.value || "";
+    renderSuggestions(value);
+    comboResultEl.innerHTML = "";
+    comboCountEl.textContent = "";
+  });
+
+  clearBtn.addEventListener("click", () => {
+    shopInput.value = "";
+    renderSuggestions("");
+    comboResultEl.innerHTML = "";
+    comboCountEl.textContent = "";
+    shopInput.focus();
+  });
+</script>
+</body>
+</html>
