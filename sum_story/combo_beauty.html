@@ -13,6 +13,8 @@
       --lavender-deep: #c5b7ff;
       --yellow: #fff6c7;
       --yellow-deep: #ffe78f;
+      --pink: #ffc6dc;
+      --pink-deep: #ff9fc6;
       --ink: #22223b;
       --muted: #6b7280;
       --bg: #fffdf8;
@@ -21,7 +23,7 @@
       margin: 0;
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif;
-      background: radial-gradient(circle at top, #fff9d9 0, #f7f2ff 45%, #fdfcff 100%);
+      background: radial-gradient(circle at top, #fff4df 0, #f7f2ff 45%, #ffeef7 100%);
       color: var(--ink);
     }
     .app {
@@ -39,13 +41,13 @@
     .title-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 4px;
     }
     .title-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       background: linear-gradient(135deg, var(--yellow), var(--lavender));
       display: flex;
       align-items: center;
@@ -63,12 +65,17 @@
       color: var(--muted);
     }
 
+    /* 섬도시 작은 일러스트 + 도트 캐릭터 */
     .skyline {
       position: relative;
       margin-top: 10px;
       padding: 10px 12px;
       border-radius: 16px;
-      background: linear-gradient(180deg, rgba(227,216,255,0.7), rgba(255,246,199,0.7));
+      background: linear-gradient(180deg,
+        rgba(227,216,255,0.8),
+        rgba(255,246,199,0.85),
+        rgba(255,198,220,0.8)
+      );
       overflow: hidden;
     }
     .skyline .sun {
@@ -79,7 +86,7 @@
       background: #ffe78f;
       top: 6px;
       right: 18px;
-      box-shadow: 0 0 12px rgba(255, 205, 120, 0.8);
+      box-shadow: 0 0 12px rgba(255, 205, 120, 0.9);
       animation: floatSun 6s ease-in-out infinite;
     }
     .skyline-row {
@@ -95,9 +102,10 @@
       position: relative;
       overflow: hidden;
     }
-    .building:nth-child(2) { height: 30px; }
+    .building:nth-child(1) { height: 26px; }
+    .building:nth-child(2) { height: 32px; }
     .building:nth-child(3) { height: 40px; }
-    .building:nth-child(4) { height: 26px; }
+    .building:nth-child(4) { height: 28px; }
     .building:nth-child(5) { height: 34px; }
     .window {
       position: absolute;
@@ -111,8 +119,8 @@
       width: 100%;
       height: 10px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #c5b7ff, #fff6c7);
-      box-shadow: 0 4px 10px rgba(44, 44, 84, 0.2);
+      background: linear-gradient(90deg, #c5b7ff, #ffc6dc, #fff6c7);
+      box-shadow: 0 4px 10px rgba(44, 44, 84, 0.25);
     }
     .skyline-label {
       position: absolute;
@@ -120,14 +128,78 @@
       top: 8px;
       font-size: 11px;
       color: #43375f;
-      background: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.7);
       padding: 2px 8px;
       border-radius: 999px;
+    }
+
+    /* 도트 캐릭터 */
+    .dot-character-wrap {
+      position: absolute;
+      left: 14px;
+      bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-character {
+      width: 32px;
+      height: 32px;
+      background: var(--pink);
+      border-radius: 6px;
+      box-shadow:
+        0 2px 0 #ff9fc6,
+        0 3px 6px rgba(0,0,0,0.18);
+      position: relative;
+      image-rendering: pixelated;
+      animation: bob 1.6s ease-in-out infinite;
+    }
+    .dot-eye {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #3b2e4c;
+      border-radius: 1px;
+      top: 10px;
+    }
+    .dot-eye.left { left: 8px; }
+    .dot-eye.right { right: 8px; }
+    .dot-mouth {
+      position: absolute;
+      width: 10px;
+      height: 3px;
+      background: #3b2e4c;
+      border-radius: 2px;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .dot-shadow {
+      width: 26px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(96,72,116,0.35);
+      margin: 0 auto;
+      margin-top: 1px;
+      filter: blur(2px);
+    }
+
+    .dot-caption {
+      font-size: 10px;
+      color: #43375f;
+      background: rgba(255,255,255,0.7);
+      padding: 2px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     @keyframes floatSun {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-4px); }
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
     }
 
     .card {
@@ -144,25 +216,19 @@
 
     .search-label {
       font-size: 13px;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
       color: #4b5563;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
-    .tag-chip {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(255,246,199,0.8);
-      color: #7b5d00;
-    }
 
     .search-row {
       display: flex;
       align-items: center;
       gap: 8px;
+      margin-bottom: 4px;
     }
     .search-input-wrap {
       position: relative;
@@ -180,7 +246,7 @@
     }
     .search-input:focus {
       border-color: var(--lavender-deep);
-      box-shadow: 0 0 0 1px rgba(197, 183, 255, 0.5);
+      box-shadow: 0 0 0 1px rgba(197, 183, 255, 0.6);
       background: #ffffff;
     }
     .search-icon {
@@ -189,7 +255,7 @@
       top: 50%;
       transform: translateY(-50%);
       font-size: 16px;
-      opacity: 0.65;
+      opacity: 0.7;
     }
     .btn {
       border: none;
@@ -209,25 +275,30 @@
     }
     .btn--outline {
       background: transparent;
-      border: 1px solid rgba(197, 183, 255, 0.8);
+      border: 1px solid rgba(197, 183, 255, 0.9);
       color: #4c3b9b;
       box-shadow: none;
     }
+    .btn--pink {
+      background: linear-gradient(135deg, var(--pink), var(--pink-deep));
+      color: #4a2440;
+    }
 
     .hint {
-      margin-top: 6px;
+      margin-top: 2px;
       font-size: 11px;
       color: #9ca3af;
     }
     .hint strong {
-      color: #6d5df0;
+      color: #e0569c;
       font-weight: 600;
     }
 
     .section-title {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      margin-bottom: 6px;
+      margin-top: 10px;
+      margin-bottom: 4px;
       color: #4b5563;
       display: flex;
       justify-content: space-between;
@@ -239,34 +310,15 @@
       color: #9ca3af;
     }
 
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-    .pill-selected {
-      font-size: 11px;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: rgba(227, 216, 255, 0.9);
-      color: #43375f;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      max-width: 100%;
-    }
-    .pill-selected span {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .suggestions {
+    .autocomplete {
       margin-top: 4px;
+    }
+    .suggestions {
+      margin-top: 2px;
       max-height: 220px;
       overflow-y: auto;
-      border-radius: 16px;
-      background: #fbf9ff;
+      border-radius: 14px;
+      background: #fbf7ff;
       border: 1px solid rgba(227, 216, 255, 0.9);
       padding: 4px;
     }
@@ -294,12 +346,34 @@
     }
     .suggestion-item:hover,
     .suggestion-item:active {
-      background: rgba(227, 216, 255, 0.7);
+      background: rgba(255,198,220,0.4);
     }
     .empty-text {
       font-size: 12px;
       color: #9ca3af;
       padding: 8px 10px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .pill-selected {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(227, 216, 255, 0.9);
+      color: #43375f;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+    }
+    .pill-selected span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .result-header {
@@ -323,8 +397,12 @@
     .result-item {
       padding: 8px 10px;
       border-radius: 12px;
-      background: linear-gradient(135deg, rgba(255,246,199,0.6), rgba(227,216,255,0.7));
-      border: 1px solid rgba(197, 183, 255, 0.8);
+      background: linear-gradient(135deg,
+        rgba(255,246,199,0.7),
+        rgba(227,216,255,0.8),
+        rgba(255,198,220,0.8)
+      );
+      border: 1px solid rgba(197, 183, 255, 0.9);
       font-size: 13px;
       display: flex;
       justify-content: space-between;
@@ -345,7 +423,7 @@
       white-space: nowrap;
       padding: 3px 7px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.86);
     }
     .result-item::after {
       content: "✨";
@@ -372,7 +450,7 @@
       color: #6b7280;
     }
     .mini-tab--active {
-      background: #fff;
+      background: #ffffff;
       color: #43375f;
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
@@ -401,7 +479,7 @@
       <div class="title-icon">🏝️</div>
       <div>
         <h1>섬도시 콤보 도감</h1>
-        <p>파스텔 섬도시에서, 어떤 가게랑 붙이면 콤보가 뜨는지 바로 찾아보기!</p>
+        <p>가게 이름을 입력해서, 붙이면 콤보 나는 짝꿍을 바로 찾아보세요.</p>
       </div>
     </div>
 
@@ -432,14 +510,26 @@
         </div>
       </div>
       <div class="island-base"></div>
+
+      <!-- 도트 캐릭터 -->
+      <div class="dot-character-wrap">
+        <div>
+          <div class="dot-character">
+            <div class="dot-eye left"></div>
+            <div class="dot-eye right"></div>
+            <div class="dot-mouth"></div>
+          </div>
+          <div class="dot-shadow"></div>
+        </div>
+        <div class="dot-caption">"어디에 지으면 좋을까?"</div>
+      </div>
     </div>
   </header>
 
-  <!-- 검색 카드 -->
+  <!-- 검색 + 자동완성 카드 (합쳐진 형태) -->
   <div class="card card--soft">
     <div class="search-label">
       <span>1) 가게 이름으로 콤보 검색</span>
-      <span class="tag-chip">파스텔 옐로우 × 라벤더</span>
     </div>
     <div class="search-row">
       <div class="search-input-wrap">
@@ -455,25 +545,25 @@
       <button class="btn" id="clearBtn">지우기</button>
     </div>
     <div class="hint">
-      · 가게 이름의 일부만 입력해도 자동완성에 나타나요. <br />
-      · <strong>랜덤 가게 뽑기</strong>로 오늘의 섬도시 아이디어도 얻어보세요!
+      · 가게 이름의 일부만 입력해도 자동완성이 아래에 나타나요.<br />
+      · <strong>랜덤 가게 뽑기</strong>로 오늘의 레이아웃 아이디어를 받아보세요!
     </div>
     <div style="margin-top: 8px; display:flex; gap:6px; flex-wrap:wrap;">
-      <button class="btn btn--outline" id="randomBtn">🎲 랜덤 가게 뽑기</button>
-      <button class="btn btn--outline" id="focusCombosBtn">✨ 콤보 결과로 스크롤</button>
+      <button class="btn btn--outline" id="randomBtn">🎲 랜덤 가게</button>
+      <button class="btn btn--pink" id="focusCombosBtn">✨ 콤보 결과로 이동</button>
+    </div>
+
+    <!-- 자동완성 섹션 -->
+    <div class="autocomplete">
+      <div class="section-title">
+        자동완성
+        <span id="suggestionCount"></span>
+      </div>
+      <div id="suggestions" class="suggestions"></div>
     </div>
   </div>
 
-  <!-- 자동완성 리스트 -->
-  <div class="card">
-    <div class="section-title">
-      자동완성 리스트
-      <span id="suggestionCount"></span>
-    </div>
-    <div id="suggestions" class="suggestions"></div>
-  </div>
-
-  <!-- 콤보 결과 -->
+  <!-- 콤보 결과 카드 -->
   <div class="card" id="comboCard">
     <div class="section-title">
       콤보 결과
@@ -690,7 +780,7 @@
   const tabBoth = document.getElementById("tabBoth");
 
   let selectedShop = "";
-  let showBothSides = false; // false: other side only, true: show pair (A-B)
+  let showBothSides = false; // false: 콤보 짝꿍만, true: 양쪽 가게 모두 보여주기
 
   function renderSelectedPill() {
     selectedShopPill.innerHTML = "";
@@ -742,7 +832,8 @@
         labelHtml = name;
       }
 
-      btn.innerHTML = `<span>${labelHtml}</span><span class="label">콤보 ${combos.filter(c => c.a === name || c.b === name).length}개</span>`;
+      const comboCountForShop = combos.filter(c => c.a === name || c.b === name).length;
+      btn.innerHTML = `<span>${labelHtml}</span><span class="label">콤보 ${comboCountForShop}개</span>`;
 
       btn.addEventListener("click", () => {
         selectedShop = name;
@@ -789,7 +880,7 @@
       nameSpan.className = "result-name";
 
       if (showBothSides) {
-        const arrow = c.a === shopName ? "⇄" : "⇄";
+        const arrow = "⇄";
         nameSpan.innerHTML = `🏘️ <strong>${c.a}</strong> ${arrow} <strong>${c.b}</strong>`;
       } else {
         nameSpan.innerHTML = `🏘️ <strong>${other}</strong>`;
