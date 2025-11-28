@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>섬도시 스토리 콤보 검색</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --lavender: #e3d8ff;
+      --lavender-deep: #c5b7ff;
+      --yellow: #fff6c7;
+      --yellow-deep: #ffe78f;
+      --ink: #22223b;
+      --muted: #6b7280;
+      --bg: #fffdf8;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif;
+      background: radial-gradient(circle at top, #fff9d9 0, #f7f2ff 45%, #fdfcff 100%);
+      color: var(--ink);
+    }
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 18px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    header {
+      padding: 4px 0 6px;
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .title-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--yellow), var(--lavender));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+      font-size: 18px;
+    }
+    header h1 {
+      font-size: 20px;
+      margin: 0;
+    }
+    header p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .skyline {
+      position: relative;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(227,216,255,0.7), rgba(255,246,199,0.7));
+      overflow: hidden;
+    }
+    .skyline .sun {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ffe78f;
+      top: 6px;
+      right: 18px;
+      box-shadow: 0 0 12px rgba(255, 205, 120, 0.8);
+      animation: floatSun 6s ease-in-out infinite;
+    }
+    .skyline-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      margin-top: 18px;
+    }
+    .building {
+      flex: 1;
+      border-radius: 6px 6px 0 0;
+      background: rgba(125, 108, 255, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+    .building:nth-child(2) { height: 30px; }
+    .building:nth-child(3) { height: 40px; }
+    .building:nth-child(4) { height: 26px; }
+    .building:nth-child(5) { height: 34px; }
+    .window {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(255, 249, 210, 0.9);
+    }
+    .island-base {
+      margin-top: 4px;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #c5b7ff, #fff6c7);
+      box-shadow: 0 4px 10px rgba(44, 44, 84, 0.2);
+    }
+    .skyline-label {
+      position: absolute;
+      left: 12px;
+      top: 8px;
+      font-size: 11px;
+      color: #43375f;
+      background: rgba(255, 255, 255, 0.6);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    @keyframes floatSun {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 18px;
+      padding: 14px 14px 16px;
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.14);
+      border: 1px solid rgba(197, 183, 255, 0.7);
+      backdrop-filter: blur(10px);
+    }
+    .card--soft {
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.08);
+    }
+
+    .search-label {
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: #4b5563;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .tag-chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255,246,199,0.8);
+      color: #7b5d00;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 32px 10px 14px;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      font-size: 14px;
+      outline: none;
+      background: #fdfaf3;
+      transition: border 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .search-input:focus {
+      border-color: var(--lavender-deep);
+      box-shadow: 0 0 0 1px rgba(197, 183, 255, 0.5);
+      background: #ffffff;
+    }
+    .search-icon {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      opacity: 0.65;
+    }
+    .btn {
+      border: none;
+      border-radius: 999px;
+      font-size: 12px;
+      padding: 7px 11px;
+      background: var(--yellow);
+      color: #5b4a00;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+    .btn--outline {
+      background: transparent;
+      border: 1px solid rgba(197, 183, 255, 0.8);
+      color: #4c3b9b;
+      box-shadow: none;
+    }
+
+    .hint {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+    .hint strong {
+      color: #6d5df0;
+      font-weight: 600;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #4b5563;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-title span {
+      font-weight: 400;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .pill-selected {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(227, 216, 255, 0.9);
+      color: #43375f;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+    }
+    .pill-selected span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .suggestions {
+      margin-top: 4px;
+      max-height: 220px;
+      overflow-y: auto;
+      border-radius: 16px;
+      background: #fbf9ff;
+      border: 1px solid rgba(227, 216, 255, 0.9);
+      padding: 4px;
+    }
+    .suggestion-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 14px;
+      border-radius: 10px;
+      color: #111827;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .suggestion-item strong {
+      color: #6d5df0;
+    }
+    .suggestion-item span.label {
+      font-size: 11px;
+      color: #9ca3af;
+      white-space: nowrap;
+    }
+    .suggestion-item:hover,
+    .suggestion-item:active {
+      background: rgba(227, 216, 255, 0.7);
+    }
+    .empty-text {
+      font-size: 12px;
+      color: #9ca3af;
+      padding: 8px 10px;
+    }
+
+    .result-header {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .result-header span {
+      font-weight: 400;
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .result-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .result-item {
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255,246,199,0.6), rgba(227,216,255,0.7));
+      border: 1px solid rgba(197, 183, 255, 0.8);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    .result-name {
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .result-meta {
+      font-size: 11px;
+      color: #43375f;
+      white-space: nowrap;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.7);
+    }
+    .result-item::after {
+      content: "✨";
+      position: absolute;
+      right: 10px;
+      bottom: 3px;
+      font-size: 12px;
+      opacity: 0.4;
+    }
+
+    .mini-tabs {
+      display: inline-flex;
+      border-radius: 999px;
+      background: rgba(243, 244, 246, 0.7);
+      padding: 2px;
+      gap: 2px;
+    }
+    .mini-tab {
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      border: none;
+      background: transparent;
+      color: #6b7280;
+    }
+    .mini-tab--active {
+      background: #fff;
+      color: #43375f;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    footer {
+      margin-top: auto;
+      font-size: 11px;
+      color: #9ca3af;
+      text-align: center;
+    }
+
+    @media (max-width: 360px) {
+      header h1 {
+        font-size: 18px;
+      }
+      .search-input {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title-row">
+      <div class="title-icon">🏝️</div>
+      <div>
+        <h1>섬도시 콤보 도감</h1>
+        <p>파스텔 섬도시에서, 어떤 가게랑 붙이면 콤보가 뜨는지 바로 찾아보기!</p>
+      </div>
+    </div>
+
+    <div class="skyline">
+      <div class="skyline-label">섬도시 스토리 · 콤보 미니 가이드</div>
+      <div class="sun"></div>
+      <div class="skyline-row">
+        <div class="building">
+          <div class="window" style="left:4px;top:6px;"></div>
+          <div class="window" style="left:12px;top:12px;"></div>
+        </div>
+        <div class="building">
+          <div class="window" style="left:5px;top:4px;"></div>
+          <div class="window" style="left:13px;top:10px;"></div>
+        </div>
+        <div class="building">
+          <div class="window" style="left:6px;top:6px;"></div>
+          <div class="window" style="left:14px;top:14px;"></div>
+          <div class="window" style="left:22px;top:10px;"></div>
+        </div>
+        <div class="building">
+          <div class="window" style="left:4px;top:6px;"></div>
+          <div class="window" style="left:10px;top:12px;"></div>
+        </div>
+        <div class="building">
+          <div class="window" style="left:6px;top:8px;"></div>
+          <div class="window" style="left:16px;top:4px;"></div>
+        </div>
+      </div>
+      <div class="island-base"></div>
+    </div>
+  </header>
+
+  <!-- 검색 카드 -->
+  <div class="card card--soft">
+    <div class="search-label">
+      <span>1) 가게 이름으로 콤보 검색</span>
+      <span class="tag-chip">파스텔 옐로우 × 라벤더</span>
+    </div>
+    <div class="search-row">
+      <div class="search-input-wrap">
+        <input
+          id="shopInput"
+          type="text"
+          class="search-input"
+          placeholder="예: 편의점, 카페, 호텔, 스파..."
+          autocomplete="off"
+        />
+        <span class="search-icon">🔍</span>
+      </div>
+      <button class="btn" id="clearBtn">지우기</button>
+    </div>
+    <div class="hint">
+      · 가게 이름의 일부만 입력해도 자동완성에 나타나요. <br />
+      · <strong>랜덤 가게 뽑기</strong>로 오늘의 섬도시 아이디어도 얻어보세요!
+    </div>
+    <div style="margin-top: 8px; display:flex; gap:6px; flex-wrap:wrap;">
+      <button class="btn btn--outline" id="randomBtn">🎲 랜덤 가게 뽑기</button>
+      <button class="btn btn--outline" id="focusCombosBtn">✨ 콤보 결과로 스크롤</button>
+    </div>
+  </div>
+
+  <!-- 자동완성 리스트 -->
+  <div class="card">
+    <div class="section-title">
+      자동완성 리스트
+      <span id="suggestionCount"></span>
+    </div>
+    <div id="suggestions" class="suggestions"></div>
+  </div>
+
+  <!-- 콤보 결과 -->
+  <div class="card" id="comboCard">
+    <div class="section-title">
+      콤보 결과
+      <span id="comboCount"></span>
+    </div>
+
+    <div style="margin-bottom: 6px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <div class="pill-row" id="selectedShopPill"></div>
+      <div class="mini-tabs">
+        <button class="mini-tab mini-tab--active" id="tabOtherOnly">콤보 가게만</button>
+        <button class="mini-tab" id="tabBoth">양쪽 다 보기</button>
+      </div>
+    </div>
+
+    <div id="comboResult"></div>
+  </div>
+
+  <footer>
+    섬도시 스토리 콤보 171종 기반 · 기기 안에서만 동작하는 작은 도우미 페이지
+  </footer>
+</div>
+
+<script>
+  // --- 콤보 데이터 (사용자 제공 리스트) ---
+  const combos = [
+    { id: 1, a: "공원", b: "축구 경기장" },
+    { id: 2, a: "운동장", b: "헬스클럽" },
+    { id: 3, a: "BBQ그릴", b: "고깃집" },
+    { id: 4, a: "방송국", b: "전망 타워" },
+    { id: 5, a: "아이스크림 가게", b: "크레이프 가게" },
+    { id: 6, a: "사각 정자", b: "초밥집" },
+    { id: 7, a: "스파", b: "미용실" },
+    { id: 8, a: "스파", b: "미술관" },
+    { id: 9, a: "관공서", b: "고층 빌딩" },
+    { id: 10, a: "관공서", b: "빌딩" },
+    { id: 11, a: "장난감 가게", b: "양화점" },
+    { id: 12, a: "과자집", b: "파티세리" },
+    { id: 13, a: "성", b: "절" },
+    { id: 14, a: "성", b: "놀이공원" },
+    { id: 15, a: "푸드트럭", b: "방송국" },
+    { id: 16, a: "자동차 매장", b: "주유소" },
+    { id: 17, a: "자동차 매장", b: "자동차용품점" },
+    { id: 18, a: "카이로 빌딩", b: "자전거 가게" },
+    { id: 19, a: "카지노", b: "은행" },
+    { id: 20, a: "원형 정자", b: "성" },
+    { id: 21, a: "캡슐 뽑기", b: "오락실" },
+    { id: 22, a: "카페", b: "꽃집" },
+    { id: 23, a: "이글루", b: "스케이트장" },
+    { id: 24, a: "버섯집", b: "마법 박물관" },
+    { id: 25, a: "캔디 머신", b: "옛날과자 가게" },
+    { id: 26, a: "캠핑장", b: "육묘장" },
+    { id: 27, a: "양화점", b: "옷가게" },
+    { id: 28, a: "크레이프 가게", b: "호수공원" },
+    { id: 29, a: "파티세리", b: "카페" },
+    { id: 30, a: "파티세리", b: "도넛 가게" },
+    { id: 31, a: "오락실", b: "장난감 가게" },
+    { id: 32, a: "게임숍", b: "악기점" },
+    { id: 33, a: "게임숍", b: "카이로빌딩" },
+    { id: 34, a: "쓰레기통", b: "편의점" },
+    { id: 35, a: "골프장", b: "스키장" },
+    { id: 36, a: "골프 연습장", b: "골프장" },
+    { id: 37, a: "편의점", b: "우체국" },
+    { id: 38, a: "슈퍼마켓", b: "세탁소" },
+    { id: 39, a: "슈퍼마켓", b: "생선 가게" },
+    { id: 40, a: "슈퍼마켓", b: "채소 가게" },
+    { id: 41, a: "스케이트장", b: "양화점" },
+    { id: 42, a: "초밥집", b: "동양풍 벤치" },
+    { id: 43, a: "자동차용품점", b: "주유소" },
+    { id: 44, a: "타워", b: "전망 타워" },
+    { id: 45, a: "백화점", b: "가전제품점" },
+    { id: 46, a: "도넛 가게", b: "크레이프 가게" },
+    { id: 47, a: "도넛 가게", b: "베이커리" },
+    { id: 48, a: "햄버거 가게", b: "덮밥집" },
+    { id: 49, a: "햄버거 가게", b: "편의점" },
+    { id: 50, a: "오토바이 전문점", b: "자동차용품점" },
+    { id: 51, a: "오토바이 전문점", b: "주유소" },
+    { id: 52, a: "파라솔 의자", b: "바닷가 음식점" },
+    { id: 53, a: "해먹", b: "캠핑장" },
+    { id: 54, a: "베이커리", b: "피자 가게" },
+    { id: 55, a: "비밀 기지", b: "오토바이 전문점" },
+    { id: 56, a: "비밀 기지", b: "아지트" },
+    { id: 57, a: "비밀 기지", b: "유치원" },
+    { id: 58, a: "마천루", b: "빌딩" },
+    { id: 59, a: "마천루", b: "백화점" },
+    { id: 60, a: "플라네타륨", b: "식물원" },
+    { id: 61, a: "플라네타륨", b: "수족관" },
+    { id: 62, a: "그네", b: "보트 공원" },
+    { id: 63, a: "대형 반려용품점", b: "장난감 가게" },
+    { id: 64, a: "대형 반려용품점", b: "목장" },
+    { id: 65, a: "대형 반려용품점", b: "반려용품점" },
+    { id: 66, a: "벤치", b: "천연 스케이트장" },
+    { id: 67, a: "볼링장", b: "스케이트장" },
+    { id: 68, a: "보트 공원", b: "호텔" },
+    { id: 69, a: "홈센터", b: "토목사무소" },
+    { id: 70, a: "우체통", b: "우체국" },
+    { id: 71, a: "팝콘 매장", b: "영화관" },
+    { id: 72, a: "라면 가게", b: "햄버거 가게" },
+    { id: 73, a: "라면 가게", b: "초밥집" },
+    { id: 74, a: "라이브 공연장", b: "악기점" },
+    { id: 75, a: "라이브 공연장", b: "로켓 발사대" },
+    { id: 76, a: "레스토랑", b: "피자 가게" },
+    { id: 77, a: "로켓 발사대", b: "UFO 정거장" },
+    { id: 78, a: "아지트", b: "자동차 매장" },
+    { id: 79, a: "아지트", b: "제약회사" },
+    { id: 80, a: "안내소", b: "문구점" },
+    { id: 81, a: "영화관", b: "볼링장" },
+    { id: 82, a: "야외 수영장", b: "스포츠용품점" },
+    { id: 83, a: "온천", b: "산" },
+    { id: 84, a: "가구점", b: "홈센터" },
+    { id: 85, a: "바닷가 음식점", b: "낚시터" },
+    { id: 86, a: "바닷가 음식점", b: "실내 수영장" },
+    { id: 87, a: "학교", b: "운동장" },
+    { id: 88, a: "학교", b: "도서관" },
+    { id: 89, a: "학교", b: "대학교" },
+    { id: 90, a: "덮밥집", b: "푸드트럭" },
+    { id: 91, a: "생선 가게", b: "라면 가게" },
+    { id: 92, a: "생선 가게", b: "채소 가게" },
+    { id: 93, a: "경마장", b: "사격장" },
+    { id: 94, a: "경마장", b: "복권 매장" },
+    { id: 95, a: "경마장", b: "목장" },
+    { id: 96, a: "은행", b: "우체국" },
+    { id: 97, a: "게시판 지도", b: "UFO 정거장" },
+    { id: 98, a: "통신사", b: "가전제품점" },
+    { id: 99, a: "통신사", b: "게임숍" },
+    { id: 100, a: "결혼식장", b: "고급 호텔" },
+    { id: 101, a: "결혼식장", b: "보석점" },
+    { id: 102, a: "공원", b: "쓰레기통" },
+    { id: 103, a: "공중 화장실", b: "도서관" },
+    { id: 104, a: "공중전화", b: "골동품 좌판" },
+    { id: 105, a: "토목사무소", b: "가구점" },
+    { id: 106, a: "고급 호텔", b: "놀이공원" },
+    { id: 107, a: "고층 빌딩", b: "은행" },
+    { id: 108, a: "골동품 좌판", b: "복권 매장" },
+    { id: 109, a: "모래성", b: "유치원" },
+    { id: 110, a: "산", b: "부동산" },
+    { id: 111, a: "산", b: "캠핑장" },
+    { id: 112, a: "산", b: "스키장" },
+    { id: 113, a: "실내 수영장", b: "헬스클럽" },
+    { id: 114, a: "실내 수영장", b: "야외 수영장" },
+    { id: 115, a: "절", b: "오중탑" },
+    { id: 116, a: "자전거 가게", b: "푸드트럭" },
+    { id: 117, a: "자전거 가게", b: "스포츠용품점" },
+    { id: 118, a: "자판기", b: "베이커리" },
+    { id: 119, a: "학원", b: "대학교" },
+    { id: 120, a: "호텔", b: "카페" },
+    { id: 121, a: "호텔", b: "고급 호텔" },
+    { id: 122, a: "꽃집", b: "호수공원" },
+    { id: 123, a: "꽃집", b: "경단 가게" },
+    { id: 124, a: "고깃집", b: "덮밥집" },
+    { id: 125, a: "사원", b: "절" },
+    { id: 126, a: "사원", b: "골동품 좌판" },
+    { id: 127, a: "진료소", b: "약국" },
+    { id: 128, a: "식수대", b: "골프 연습장" },
+    { id: 129, a: "수족관", b: "동물원" },
+    { id: 130, a: "붉은 다리", b: "사원" },
+    { id: 131, a: "점집", b: "진료소" },
+    { id: 132, a: "점집", b: "마법 박물관" },
+    { id: 133, a: "목욕탕", b: "오중탑" },
+    { id: 134, a: "목욕탕", b: "낚시터" },
+    { id: 135, a: "옛날과자 가게", b: "문구점" },
+    { id: 136, a: "경단 가게", b: "옛날과자 가게" },
+    { id: 137, a: "경단 가게", b: "목욕탕" },
+    { id: 138, a: "낚시터", b: "천연 스케이트장" },
+    { id: 139, a: "사격장", b: "점집" },
+    { id: 140, a: "전망 타워", b: "레스토랑" },
+    { id: 141, a: "동물원", b: "놀이공원" },
+    { id: 142, a: "기와성", b: "온천" },
+    { id: 143, a: "기와성", b: "오중탑" },
+    { id: 144, a: "박물관", b: "식물원" },
+    { id: 145, a: "박물관", b: "도서관" },
+    { id: 146, a: "밭", b: "천연 스케이트장" },
+    { id: 147, a: "밭", b: "육묘장" },
+    { id: 148, a: "채소 가게", b: "밭" },
+    { id: 149, a: "미술관", b: "박물관" },
+    { id: 150, a: "미술관", b: "카지노" },
+    { id: 151, a: "미용실", b: "온천" },
+    { id: 152, a: "미용실", b: "세탁소" },
+    { id: 153, a: "얼음성", b: "스키장" },
+    { id: 154, a: "병원", b: "제약회사" },
+    { id: 155, a: "병원", b: "약국" },
+    { id: 156, a: "병원", b: "진료소" },
+    { id: 157, a: "부동산", b: "가구점" },
+    { id: 158, a: "부동산", b: "토목사무소" },
+    { id: 159, a: "문구점", b: "학원" },
+    { id: 160, a: "유치원", b: "반려용품점" },
+    { id: 161, a: "복권 매장", b: "사격장" },
+    { id: 162, a: "보석점", b: "백화점" },
+    { id: 163, a: "목장", b: "반려용품점" },
+    { id: 164, a: "마법 박물관", b: "시계탑" },
+    { id: 165, a: "야구장", b: "축구 경기장" },
+    { id: 166, a: "야구장", b: "스포츠용품점" },
+    { id: 167, a: "야구장", b: "골프장" },
+    { id: 168, a: "유령의 무덤", b: "제약회사" },
+    { id: 169, a: "옷 가게", b: "스파" },
+    { id: 170, a: "옷 가게", b: "세탁소" },
+    { id: 171, a: "골프 연습장", b: "헬스클럽" }
+  ];
+
+  // 유니크 가게 목록
+  const shopNames = Array.from(new Set(combos.flatMap(c => [c.a, c.b])))
+    .sort((x, y) => x.localeCompare(y, "ko-KR"));
+
+  const shopInput = document.getElementById("shopInput");
+  const suggestionsEl = document.getElementById("suggestions");
+  const suggestionCountEl = document.getElementById("suggestionCount");
+  const comboResultEl = document.getElementById("comboResult");
+  const comboCountEl = document.getElementById("comboCount");
+  const clearBtn = document.getElementById("clearBtn");
+  const randomBtn = document.getElementById("randomBtn");
+  const focusCombosBtn = document.getElementById("focusCombosBtn");
+  const comboCard = document.getElementById("comboCard");
+  const selectedShopPill = document.getElementById("selectedShopPill");
+  const tabOtherOnly = document.getElementById("tabOtherOnly");
+  const tabBoth = document.getElementById("tabBoth");
+
+  let selectedShop = "";
+  let showBothSides = false; // false: other side only, true: show pair (A-B)
+
+  function renderSelectedPill() {
+    selectedShopPill.innerHTML = "";
+    if (!selectedShop) return;
+    const pill = document.createElement("div");
+    pill.className = "pill-selected";
+    pill.innerHTML = `<span>선택된 가게: <strong>${selectedShop}</strong></span>`;
+    selectedShopPill.appendChild(pill);
+  }
+
+  function renderSuggestions(query) {
+    const q = query.trim();
+    suggestionsEl.innerHTML = "";
+
+    if (!q) {
+      suggestionCountEl.textContent = "";
+      suggestionsEl.innerHTML = '<div class="empty-text">가게 이름을 입력하면 자동완성 리스트가 여기에 보여요.</div>';
+      return;
+    }
+
+    const lower = q.toLowerCase();
+    const filtered = shopNames.filter(name => name.toLowerCase().includes(lower));
+
+    suggestionCountEl.textContent = filtered.length
+      ? `${filtered.length}개`
+      : "0개";
+
+    if (!filtered.length) {
+      suggestionsEl.innerHTML = '<div class="empty-text">일치하는 가게 이름이 없습니다.</div>';
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+
+    filtered.forEach(name => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "suggestion-item";
+
+      // 하이라이트
+      const idx = name.toLowerCase().indexOf(lower);
+      let labelHtml;
+      if (idx >= 0) {
+        const before = name.slice(0, idx);
+        const match = name.slice(idx, idx + q.length);
+        const after = name.slice(idx + q.length);
+        labelHtml = `${before}<strong>${match}</strong>${after}`;
+      } else {
+        labelHtml = name;
+      }
+
+      btn.innerHTML = `<span>${labelHtml}</span><span class="label">콤보 ${combos.filter(c => c.a === name || c.b === name).length}개</span>`;
+
+      btn.addEventListener("click", () => {
+        selectedShop = name;
+        shopInput.value = name;
+        renderSuggestions(name);
+        renderSelectedPill();
+        showCombosForShop(name);
+        comboCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      fragment.appendChild(btn);
+    });
+
+    suggestionsEl.appendChild(fragment);
+  }
+
+  function showCombosForShop(shopName) {
+    comboResultEl.innerHTML = "";
+
+    const matches = combos.filter(c => c.a === shopName || c.b === shopName);
+
+    if (!matches.length) {
+      comboCountEl.textContent = "0개";
+      comboResultEl.innerHTML =
+        '<div class="empty-text">선택한 가게와 콤보인 시설이 없습니다.</div>';
+      return;
+    }
+
+    comboCountEl.textContent = `${matches.length}개`;
+
+    const header = document.createElement("div");
+    header.className = "result-header";
+    header.innerHTML = `"${shopName}" 콤보 가게 목록 <span>(번호는 콤보 도감 No.)</span>`;
+
+    const list = document.createElement("ul");
+    list.className = "result-list";
+
+    matches.forEach(c => {
+      const other = c.a === shopName ? c.b : c.a;
+      const li = document.createElement("li");
+      li.className = "result-item";
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "result-name";
+
+      if (showBothSides) {
+        const arrow = c.a === shopName ? "⇄" : "⇄";
+        nameSpan.innerHTML = `🏘️ <strong>${c.a}</strong> ${arrow} <strong>${c.b}</strong>`;
+      } else {
+        nameSpan.innerHTML = `🏘️ <strong>${other}</strong>`;
+      }
+
+      const metaSpan = document.createElement("span");
+      metaSpan.className = "result-meta";
+      metaSpan.textContent = `No. ${c.id}`;
+
+      li.appendChild(nameSpan);
+      li.appendChild(metaSpan);
+      list.appendChild(li);
+    });
+
+    comboResultEl.appendChild(header);
+    comboResultEl.appendChild(list);
+  }
+
+  // 초기 렌더
+  renderSuggestions("");
+
+  shopInput.addEventListener("input", (e) => {
+    const value = e.target.value || "";
+    selectedShop = value.trim();
+    renderSuggestions(value);
+    renderSelectedPill();
+    comboResultEl.innerHTML = "";
+    comboCountEl.textContent = "";
+  });
+
+  clearBtn.addEventListener("click", () => {
+    shopInput.value = "";
+    selectedShop = "";
+    renderSuggestions("");
+    comboResultEl.innerHTML = "";
+    comboCountEl.textContent = "";
+    renderSelectedPill();
+    shopInput.focus();
+  });
+
+  randomBtn.addEventListener("click", () => {
+    if (!shopNames.length) return;
+    const randomIndex = Math.floor(Math.random() * shopNames.length);
+    const name = shopNames[randomIndex];
+    selectedShop = name;
+    shopInput.value = name;
+    renderSuggestions(name);
+    renderSelectedPill();
+    showCombosForShop(name);
+    comboCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  focusCombosBtn.addEventListener("click", () => {
+    comboCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  tabOtherOnly.addEventListener("click", () => {
+    showBothSides = false;
+    tabOtherOnly.classList.add("mini-tab--active");
+    tabBoth.classList.remove("mini-tab--active");
+    if (selectedShop) showCombosForShop(selectedShop);
+  });
+
+  tabBoth.addEventListener("click", () => {
+    showBothSides = true;
+    tabBoth.classList.add("mini-tab--active");
+    tabOtherOnly.classList.remove("mini-tab--active");
+    if (selectedShop) showCombosForShop(selectedShop);
+  });
+</script>
+</body>
+</html>
